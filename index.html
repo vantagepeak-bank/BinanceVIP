@@ -3,151 +3,262 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise Investor Portal</title>
+    <title>BinanceVIP - Premium Wealth Terminal</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
         :root {
-            --bg-dark: #0f172a;
-            --bg-card: #1e293b;
-            --accent: #3b82f6;
-            --text-light: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
+            --bg-main: #0b0e11; /* Binance Dark Background */
+            --bg-card: #1e2329; /* Binance Component Card Background */
+            --primary: #fcd535; /* Binance Premium Yellow */
+            --primary-hover: #f3ba2f;
+            --border: #2b3139;
+            --text-light: #eaecef;
+            --text-muted: #848e9c;
         }
         body {
-            background-color: var(--bg-dark);
+            background-color: var(--bg-main);
             color: var(--text-light);
-            min-height: 100vh;
+            padding: 3rem 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        /* Brand Header */
+        .brand-header {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .logo-text {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-light);
+        }
+        .logo-text span {
+            color: var(--primary);
         }
 
-        /* View Control Utility */
-        .hidden { display: none !important; }
-
-        /* Login Component View */
-        .login-wrapper {
-            width: 100%;
-            max-width: 400px;
-            padding: 2rem;
+        /* Investment Plan Tiers Styling */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .plan-card {
             background: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 12px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
-        .form-group {
-            margin-bottom: 1.25rem;
+        .plan-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 0.875rem;
+        .plan-card.featured {
+            border-color: var(--primary);
+        }
+        .badge {
+            align-self: flex-start;
+            background: #2b3139;
             color: var(--text-muted);
-        }
-        .form-group input {
-            width: 100%;
-            padding: 0.75rem;
+            padding: 0.35rem 0.75rem;
             border-radius: 4px;
-            border: 1px solid var(--border);
-            background: var(--bg-dark);
-            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .plan-card.featured .badge {
+            background: rgba(252, 213, 53, 0.1);
+            color: var(--primary);
+        }
+        .price {
+            font-size: 2.75rem;
+            font-weight: 700;
+            margin: 1.5rem 0;
+            color: var(--text-light);
+        }
+        .price span {
             font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
         }
         .btn {
             width: 100%;
-            padding: 0.75rem;
-            background: var(--accent);
-            color: white;
+            padding: 1rem;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { 
+            background: var(--primary); 
+            color: #0b0e11; 
+        }
+        .btn-primary:hover { 
+            background: var(--primary-hover); 
+        }
+        .btn-secondary { 
+            background: #2b3139; 
+            color: var(--text-light); 
+        }
+        .btn-secondary:hover { 
+            background: #363c46; 
         }
 
-        /* Dashboard Component View */
-        .dashboard-wrapper {
+        /* Modal Overlay System */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 1000px;
-            padding: 2rem;
+            height: 100%;
+            background: rgba(11, 14, 17, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
         }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-        .card {
+        .modal {
             background: var(--bg-card);
             border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .address-box {
+            background: #0b0e11;
+            border: 1px solid var(--border);
+            padding: 1.2rem;
             border-radius: 8px;
-            padding: 1.5rem;
+            word-break: break-all;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+        .crypto-option {
+            margin-bottom: 1.5rem;
+        }
+        .notice {
+            background: rgba(252, 213, 53, 0.05);
+            border: 1px solid rgba(252, 213, 53, 0.2);
+            color: var(--primary);
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
         }
     </style>
 </head>
 <body>
 
-    <div id="loginSection" class="login-wrapper">
-        <h2 style="margin-bottom: 1.5rem; text-align: center;">Secure Portal Access</h2>
-        <form id="authForm">
-            <div class="form-group">
-                <label for="uid">Client ID / Username</label>
-                <input type="text" id="uid" required autocomplete="username">
-            </div>
-            <div class="form-group">
-                <label for="pwd">Access Key / Password</label>
-                <input type="password" id="pwd" required autocomplete="current-password">
-            </div>
-            <button type="submit" class="btn">Initialize Session</button>
-        </form>
-    </div>
-
-    <div id="dashboardSection" class="dashboard-wrapper hidden">
-        <header style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <h1>Global Asset Terminal</h1>
-                <p style="color: var(--text-muted);">Active session secure overview</p>
-            </div>
-            <button class="btn" style="width: auto; padding: 0.5rem 1rem;" onclick="logout()">Terminate Session</button>
+    <div class="container">
+        <header class="brand-header">
+            <div class="logo-text">Binance<span>VIP</span></div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">Premium Account Portal</div>
         </header>
 
-        <main class="grid">
-            <div class="card">
-                <h3 style="color: var(--text-muted); font-size: 0.875rem;">Total Asset Allocation</h3>
-                <p style="font-size: 2rem; font-weight: bold; margin-top: 0.5rem;">$0.00</p>
+        <h2>Available Investment Plans</h2>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Select a tier below to initialize funding configuration.</p>
+
+        <div class="plans-grid">
+            <div class="plan-card featured">
+                <div>
+                    <span class="badge">PRIMARY ACCESS</span>
+                    <h3 style="margin-top: 1rem; font-size: 1.25rem;">Primary Tier</h3>
+                    <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.9rem;">Core allocations and baseline streaming utilities.</p>
+                    <div class="price">$500 <span>minimum entry</span></div>
+                </div>
+                <button class="btn btn-primary" onclick="openFundingModal('Primary Tier ($500 Min)')">Select Plan</button>
             </div>
-            <div class="card">
-                <h3 style="color: var(--text-muted); font-size: 0.875rem;">Active Tiers</h3>
-                <p style="font-size: 1.25rem; margin-top: 0.5rem; color: var(--text-muted);">No active allocations configuration detected.</p>
+
+            <div class="plan-card">
+                <div>
+                    <span class="badge">SECONDARY ACCESS</span>
+                    <h3 style="margin-top: 1rem; font-size: 1.25rem;">Secondary Tier</h3>
+                    <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.9rem;">Expanded portfolio sizing and advanced execution frameworks.</p>
+                    <div class="price">$5,000 <span>minimum entry</span></div>
+                </div>
+                <button class="btn btn-secondary" onclick="openFundingModal('Secondary Tier ($5,000 Min)')">Select Plan</button>
             </div>
-        </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="fundingModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeFundingModal()">&times;</button>
+            <h3 style="margin-bottom: 0.5rem;" id="modalTargetTitle">Fund Account</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">
+                Transfer assets to the verified destination addresses listed below to process allocation.
+            </p>
+
+            <div class="notice">
+                <strong>Important Network Notice:</strong> Ensure selected token networks match the address layer exactly. Cross-chain errors may result in permanent capital loss.
+            </div>
+
+            <div class="crypto-option">
+                <label style="font-size: 0.875rem; font-weight: 600; color: var(--text-muted);">BTC Deposit Address (Network: Bitcoin)</label>
+                <div class="address-box">1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</div>
+            </div>
+
+            <div class="crypto-option">
+                <label style="font-size: 0.875rem; font-weight: 600; color: var(--text-muted);">ETH Deposit Address (Network: ERC-20)</label>
+                <div class="address-box">0x742d35Cc6634C0532925a3b844Bc454e4438f44e</div>
+            </div>
+            
+            <p style="font-size: 0.75rem; text-align: center; color: var(--text-muted); margin-top: 1.5rem;">
+                Internal balances adjust automatically following standard blockchain confirmation thresholds.
+            </p>
+        </div>
     </div>
 
     <script>
-        const loginSection = document.getElementById('loginSection');
-        const dashboardSection = document.getElementById('dashboardSection');
-        const authForm = document.getElementById('authForm');
+        const modal = document.getElementById('fundingModal');
+        const modalTitle = document.getElementById('modalTargetTitle');
 
-        // Handle Client-Side View Switch safely
-        authForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Production environments transmit data securely to a back-end handler 
-            // for validation using password hashing and token generation.
-            loginSection.classList.add('hidden');
-            document.body.style.alignItems = 'flex-start'; 
-            dashboardSection.classList.remove('hidden');
-        });
+        function openFundingModal(planName) {
+            modalTitle.innerText = `Fund ${planName}`;
+            modal.style.display = 'flex';
+        }
 
-        function logout() {
-            dashboardSection.classList.add('hidden');
-            document.body.style.alignItems = 'center';
-            loginSection.classList.remove('hidden');
-            authForm.reset();
+        function closeFundingModal() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeFundingModal();
+            }
         }
     </script>
 </body>
