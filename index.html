@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Investor Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #3b82f6;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* View Control Utility */
+        .hidden { display: none !important; }
+
+        /* Login Component View */
+        .login-wrapper {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--bg-dark);
+            color: white;
+            font-size: 1rem;
+        }
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Dashboard Component View */
+        .dashboard-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            padding: 2rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginSection" class="login-wrapper">
+        <h2 style="margin-bottom: 1.5rem; text-align: center;">Secure Portal Access</h2>
+        <form id="authForm">
+            <div class="form-group">
+                <label for="uid">Client ID / Username</label>
+                <input type="text" id="uid" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="pwd">Access Key / Password</label>
+                <input type="password" id="pwd" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn">Initialize Session</button>
+        </form>
+    </div>
+
+    <div id="dashboardSection" class="dashboard-wrapper hidden">
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Global Asset Terminal</h1>
+                <p style="color: var(--text-muted);">Active session secure overview</p>
+            </div>
+            <button class="btn" style="width: auto; padding: 0.5rem 1rem;" onclick="logout()">Terminate Session</button>
+        </header>
+
+        <main class="grid">
+            <div class="card">
+                <h3 style="color: var(--text-muted); font-size: 0.875rem;">Total Asset Allocation</h3>
+                <p style="font-size: 2rem; font-weight: bold; margin-top: 0.5rem;">$0.00</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--text-muted); font-size: 0.875rem;">Active Tiers</h3>
+                <p style="font-size: 1.25rem; margin-top: 0.5rem; color: var(--text-muted);">No active allocations configuration detected.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const loginSection = document.getElementById('loginSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const authForm = document.getElementById('authForm');
+
+        // Handle Client-Side View Switch safely
+        authForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Production environments transmit data securely to a back-end handler 
+            // for validation using password hashing and token generation.
+            loginSection.classList.add('hidden');
+            document.body.style.alignItems = 'flex-start'; 
+            dashboardSection.classList.remove('hidden');
+        });
+
+        function logout() {
+            dashboardSection.classList.add('hidden');
+            document.body.style.alignItems = 'center';
+            loginSection.classList.remove('hidden');
+            authForm.reset();
+        }
+    </script>
+</body>
+</html>
